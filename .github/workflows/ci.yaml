@@ -97,6 +97,46 @@ jobs:
       - name: Go build
         run: go build ./...
 
+      # The release's own audit (f42). greengate's pre-push audit-go warns, and
+      # never refuses, when it could not run (offline host, a stalled tool): the
+      # release workflow, which is never offline, is where an unchecked tree
+      # refuses to ship. Runs on a v* tag only, so a new advisory never
+      # blocks a PR. `tools/` is its own module (tool directives, no packages),
+      # so `govulncheck tool` audits it; the root uses `./...`.
+      - name: govulncheck (release tags only)
+        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          # Built from tools/, whose go line (1.27.1) switches the toolchain to
+          # the newer Go (the version pin is this line's alone): a govulncheck
+          # built by 1.26 refuses tools/ (go list is 1.27), one built by 1.27
+          # reads both modules.
+          (cd tools && GOBIN="$RUNNER_TEMP/bin" go install golang.org/x/vuln/cmd/govulncheck@v1.8.0) ||
+            { echo "::error::govulncheck install failed; the tag is NOT audited, re-run the job"; exit 1; }
+          gv="$RUNNER_TEMP/bin/govulncheck"
+          go version -m "$gv" | sed -n 1p
+          # Any non-zero exit of the root audit (3 findings, 1 or 2 could not
+          # run) fails the step, so a stalled or failed audit never reads as clean.
+          rc=0
+          audit() { # <label> <command...>
+            local label=$1 c=0; shift
+            "$@" || c=$?
+            [ "$c" -eq 0 ] && return 0
+            if [ "$c" -eq 3 ]; then
+              echo "::error::$label: vulnerabilities found; bump the module, tag the next patch"
+            else
+              echo "::error::$label: could not run (exit $c); the tag is NOT audited, re-run the job"
+            fi
+            rc=$c
+          }
+          audit root "$gv" ./...
+          # tools/ holds developer tools that never ship (greengate audits it
+          # the same way: findings warn, f140), and its `go 1.27.1` line pins a
+          # toolchain whose own standard library has advisories: a warning only.
+          (cd tools && "$gv" tool) || echo "::warning::tools/: govulncheck exited $? (3 = findings, other = not run); not blocking"
+          exit "$rc"
+
   web:
     name: Web Build & Typecheck
     runs-on: ubuntu-latest
