@@ -1,5 +1,5 @@
 # Stage 1: Build Go API binary
-FROM golang:1.26.11-alpine AS go-builder
+FROM golang:1.26.12-alpine AS go-builder
 
 WORKDIR /src
 
