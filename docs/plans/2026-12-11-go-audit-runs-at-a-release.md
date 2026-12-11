@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f42-cluster-vision-go-audit-not-run
 repos: [cluster-vision]
 adrs: []
@@ -31,7 +31,7 @@ cluster-vision's Go tree is audited at every `v*` tag, whatever the pushing host
 - The pre-push `could not run` stays a warning. This is the decision, recorded here: refusing at the hook would move the enforcement to the one place that is sometimes offline.
 
 ## Phases
-- [ ] Phase 1 — bump and release audit: `go.mod`, `go.sum`, `Dockerfile`, `.github/workflows/ci.yaml`
+- [x] Phase 1 — bump and release audit: `go.mod`, `go.sum`, `Dockerfile`, `.github/workflows/ci.yaml`
 
 ## Verification
 - `govulncheck ./...` on the root with Go 1.26.12: 0 affected. `govulncheck tool` in `tools/` with Go 1.27.5: 0 affected (with the CI-pinned 1.27.1: 3 stdlib findings, warning only). `go build ./...`, `go vet ./...` exit 0.
@@ -39,5 +39,11 @@ cluster-vision's Go tree is audited at every `v*` tag, whatever the pushing host
 - Negative check: the root audit on the pre-bump tree (x/net v0.60.0, go 1.26.11) exits non-zero.
 - `go.mod`'s go version equals the Dockerfile's `golang:<ver>-alpine` tag.
 - The step itself runs only on a tag: not exercised before the next release; its `if:` is read from the diff (under `workflow_call` `github.ref` is the caller's `refs/tags/v*`), and `release.yaml`'s `build` job `needs: ci`.
+
+## Implementation review
+- implementation-review (opus): approve-with-changes; Phase 1 ticked (fixed); the step runs on the first tag, wall time recorded then.
+- backend, platform, unix, lang:go (sonnet): approve; lows only: first tag is the live test, pin v1.8.0 lives in the workflow (deliberate).
+- tui (sonnet): approve-with-changes; three wording lows (name the module, label the go version line, "findings printed above") — deliberate: the annotations stay under the plan's 100-character cap and govulncheck's output sits just above them.
+- Observed before the push: step body run locally with `$gv` false (exit 1, error lines), with the real binary under `go1.26.12+auto` (exit 0, one tools/ warning); root audit on the pre-bump tree exit 3, on the new tree 0.
 
 <!-- panel: repos=cluster-vision adds=ops reviewers=backend,lang:go,platform,tui,unix body-sha=e4e6656ae141 -->
