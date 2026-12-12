@@ -84,7 +84,7 @@ export function DiagramPage({
     <DiagramDiffContext value={diagramDiff}>
       <div className={isFlow ? styles.flowPage : styles.page}>
         <Inline gap="md" align="baseline">
-          <Heading level={1} variant="headingMd">
+          <Heading level={1} variant="heading" size="md">
             {diagram.title}
           </Heading>
           <Text variant="caption" color="muted">

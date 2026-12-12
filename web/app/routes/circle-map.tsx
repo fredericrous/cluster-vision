@@ -92,7 +92,7 @@ export default function CircleMap({ loaderData }: Route.ComponentProps) {
   if (!circleData) {
     return (
       <Stack gap="xs">
-        <Heading level={1} variant="headingMd">
+        <Heading level={1} variant="heading" size="md">
           Circle Map
         </Heading>
         <Text>No flow data available.</Text>
@@ -105,7 +105,7 @@ export default function CircleMap({ loaderData }: Route.ComponentProps) {
   return (
     <Stack gap="lg">
       <Stack gap="xs">
-        <Heading level={1} variant="headingMd">
+        <Heading level={1} variant="heading" size="md">
           Circle Map
         </Heading>
         <Text variant="bodySm" color="muted">

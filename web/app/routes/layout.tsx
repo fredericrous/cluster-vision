@@ -145,7 +145,7 @@ export default function AppLayout({ loaderData }: Route.ComponentProps) {
       <div className={styles.layout}>
         <div className={styles.sidebar}>
           <div className={styles.header}>
-            <Heading level={2} variant="headingSm">
+            <Heading level={2} variant="heading" size="sm">
               Cluster Vision
             </Heading>
           </div>
