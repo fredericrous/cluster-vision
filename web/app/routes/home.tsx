@@ -220,7 +220,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <Stack gap="lg">
       <Stack gap="xs">
-        <Heading level={1} variant="headingLg">
+        <Heading level={1} variant="heading" size="lg">
           Cluster Vision
         </Heading>
         <Text color="muted">
@@ -235,7 +235,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <Separator />
           <Stack gap="sm">
             <Inline gap="md" align="baseline">
-              <Heading level={2} variant="headingSm">
+              <Heading level={2} variant="heading" size="sm">
                 Recent changes
               </Heading>
               <Button
