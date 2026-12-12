@@ -53,7 +53,7 @@ const rawElementExceptions = [
     allow: ["div", "main", "a"],
   },
   {
-    // Sized/surface containers: `height: calc(100vh - 4rem)` flow page and the
+    // Sized/surface containers: `height: calc(100vh - 2 * var(--gr-spacing-xl))` flow page and the
     // bordered diagram surface.
     files: ["app/components/diagram-page.tsx"],
     allow: ["div"],
