@@ -174,11 +174,9 @@ jobs:
         run: npm run lint
 
       - name: Typecheck
-        if: ${{ !contains(fromJSON(steps.attest.outputs.gates), 'pre-push-run-tests-js') }}
         run: npm run typecheck
 
       - name: Test
-        if: ${{ !contains(fromJSON(steps.attest.outputs.gates), 'pre-push-run-tests-js') }}
         run: npm run test:run
 
       - name: Build
