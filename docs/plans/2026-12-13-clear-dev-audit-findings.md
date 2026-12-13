@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 branch: prog/follow-ups/f183-dev-only-audit-cluster-activity
 repos: [cluster-vision, activity-vision]
 adrs: []
@@ -72,8 +72,8 @@ After the change, `npm audit` in `cluster-vision/web` and in
 
 ## Phases
 
-- [ ] Phase 1 — cluster-vision: `web/package.json`, `web/package-lock.json`
-- [ ] Phase 2 — activity-vision: `package.json`, `package-lock.json`
+- [x] Phase 1 — cluster-vision: `web/package.json`, `web/package-lock.json`
+- [x] Phase 2 — activity-vision: `package.json`, `package-lock.json`
 
 ## Decision log
 
@@ -82,14 +82,21 @@ After the change, `npm audit` in `cluster-vision/web` and in
 
 ## Verification
 
-- Phase 1: `npm ci && npm audit` in `web/` → exits 0, 0 vulnerabilities → pending
-- Phase 1: `npm ls ws cross-spawn minimatch react-router dompurify` → ws 8.23.x, cross-spawn 7.1.x, minimatch 11.0.13 under typescript-estree, react-router 7.18.7, dompurify 3.5.x → pending
-- Phase 1: `npm run typecheck`, `npm run lint`, `npm run test:run`, `npm run build` in `web/` → each exits 0 → pending
-- Phase 2: `npm ci && npm audit` → exits 0, 0 vulnerabilities (braces is not listed by `npm audit` today; if it appears, record it and stop, no new waiver) → pending
-- Phase 2: `npm ls ws cross-spawn minimatch react-router` → as Phase 1 → pending
-- Phase 2: `npm run check` → exits 0 → pending
-- Each phase: `git diff --name-only origin/main` lists only the plan, `package.json` and `package-lock.json`; the push's own audit gate prints no finding → pending
+- Phase 1: `npm ci && npm audit` in `web/` → exits 0, 0 vulnerabilities → `npm ci` exit 0, `found 0 vulnerabilities`, exit 0
+- Phase 1: `npm ls ws cross-spawn minimatch react-router dompurify` → ws 8.23.x, cross-spawn 7.1.x, minimatch 11.0.13 under typescript-estree, react-router 7.18.7, dompurify 3.5.x → ws 8.23.2, cross-spawn 7.1.2, minimatch 11.0.13 under typescript-estree 8.75.0 (eslint's own 3.1.5 stays, outside the ranges), react-router 7.18.7, dompurify 3.5.1
+- Phase 1: `npm run typecheck`, `npm run lint`, `npm run test:run`, `npm run build` in `web/` → each exits 0 → each exit 0; 42 tests in 7 files
+- Phase 2: `npm ci && npm audit` → exits 0, 0 vulnerabilities (braces is not listed by `npm audit` today; if it appears, record it and stop, no new waiver) → `npm ci` exit 0, `found 0 vulnerabilities`, exit 0; no braces
+- Phase 2: `npm ls ws cross-spawn minimatch react-router` → as Phase 1 → ws 8.23.2, cross-spawn 7.1.2, minimatch 11.0.13 under typescript-estree 8.75.0, react-router 7.18.7
+- Phase 2: `npm run check` → exits 0 → exit 0; 167 tests (3 skipped), 3 pg tests, build
+- Each phase: `git diff --name-only origin/main` lists only the plan, `package.json` and `package-lock.json`; the push's own audit gate prints no finding → cluster-vision: the plan, its reviews sidecar, `web/package.json`, `web/package-lock.json`; activity-vision: the pointer plan, `package.json`, `package-lock.json`; every lockfile `resolved` URL is registry.npmjs.org. The push gate's result is in the PR
+
+## Implementation review
+
+- cluster-vision: approve-with-changes, opus (34k, 37 s). Fixed: phase ticks and observed Verification here. PR body names `@isaacs/nonrecursive-glob-match` 1.1.0 (minimatch 11's new dev-only transitive).
+- activity-vision: approve-with-changes, opus (46k, 44 s). Same two fixes; npm re-sorted `@greenharness/greenspotter-eslint-config` in devDependencies, range unchanged, named in the PR.
 
 ## Outcome
+
+Both audits report 0 vulnerabilities with no override and no waiver. `npm update` of a named top-level package does not move a deduped transitive copy: typescript-eslint stayed 8.72.2 until every `@typescript-eslint/*` package was named. Carried from the panel: the Goal's edit count omits activity-vision's pin move (recorded here).
 
 <!-- panel: repos=cluster-vision,activity-vision reviewers=backend,lang:typescript,tui,unix body-sha=0c690bbbd174 -->
