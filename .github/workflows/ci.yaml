@@ -52,6 +52,7 @@ jobs:
   go:
     name: Go Build & Test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -140,6 +141,7 @@ jobs:
   web:
     name: Web Build & Typecheck
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       packages: read
@@ -190,6 +192,7 @@ jobs:
     needs: changes
     if: ${{ always() && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.mcp == 'true') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     defaults:
