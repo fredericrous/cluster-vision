@@ -56,6 +56,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Read by the Go test step below, which it skips when the laptop's
+      # pre-push-go-test gate is attested. Nothing else in this job reads it.
       # platform: any — this suite ships as a single-target Linux image and
       # its Go tests do not depend on where they ran, so a macOS laptop's
       # attestation covers this Linux runner. Repos that ship per-platform
@@ -149,12 +151,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Attestation check
-        id: attest
-        uses: greenharness/greensummit@v2
-        with:
-          platform: any
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
